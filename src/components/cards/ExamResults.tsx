@@ -51,7 +51,7 @@ export function ExamResults({ scores }: ExamResultsProps) {
           <h2 className="font-heading font-extrabold text-2xl text-gray-900 mb-1.5 tracking-tight">
             Hasil Ujian TKA
           </h2>
-          <p className="text-gray-500 text-[15px] font-medium">Tahun Ajaran 2023/2024</p>
+          <p className="text-gray-500 text-[15px] font-medium">Tahun Ajaran 2025/2026</p>
         </div>
       </div>
 
