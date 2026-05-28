@@ -9,16 +9,31 @@ import { Footer } from "./components/Footer";
 import { Dashboard } from "./components/Dashboard";
 import { Login } from "./components/Login";
 
+export interface Student {
+  username: string;
+  name: string;
+  scores: {
+    matematika: number;
+    keteranganMatematika: string;
+    bahasaIndonesia: number;
+    keteranganBahasaIndonesia: string;
+    rataRata: number;
+  };
+}
+
 export default function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [currentStudent, setCurrentStudent] = useState<Student | null>(null);
 
   return (
     <div className="min-h-screen flex flex-col">
-      <Header isLoggedIn={isLoggedIn} />
-      {isLoggedIn ? (
-        <Dashboard />
+      <Header 
+        isLoggedIn={!!currentStudent} 
+        onLogout={() => setCurrentStudent(null)} 
+      />
+      {currentStudent ? (
+        <Dashboard student={currentStudent} />
       ) : (
-        <Login onLogin={() => setIsLoggedIn(true)} />
+        <Login onLogin={(student) => setCurrentStudent(student)} />
       )}
       <Footer />
     </div>

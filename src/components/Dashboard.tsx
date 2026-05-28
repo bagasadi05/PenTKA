@@ -2,26 +2,126 @@ import { useState, useEffect } from "react";
 import { ExamResults } from "./cards/ExamResults";
 import { Motivation } from "./cards/Motivation";
 import { AverageScore } from "./cards/AverageScore";
+import { Achievements } from "./cards/Achievements";
 import { motion, AnimatePresence } from "motion/react";
 import { Eye, Sparkles, ScrollText } from "lucide-react";
+import { Student } from "../App";
+import confetti from "canvas-confetti";
 
-export function Dashboard() {
+interface DashboardProps {
+  student: Student;
+}
+
+// Audio synthesizer utilities using browser Web Audio API
+const playBeep = (freq = 440, duration = 0.15) => {
+  try {
+    const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    
+    gain.gain.setValueAtTime(0.35, ctx.currentTime); // Increased volume from 0.08 to 0.35
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    
+    osc.start();
+    osc.stop(ctx.currentTime + duration);
+  } catch (e) {
+    console.error("Audio error:", e);
+  }
+};
+
+const playCelebrationChime = () => {
+  try {
+    const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+    const now = ctx.currentTime;
+    const notes = [261.63, 329.63, 392.00, 523.25]; // C4, E4, G4, C5 (Ascending Arpeggio Chord)
+    
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+      
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(0.45, now + idx * 0.12 + 0.05); // Increased volume from 0.12 to 0.45
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.45);
+      
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      
+      osc.start(now + idx * 0.12);
+      osc.stop(now + idx * 0.12 + 0.5);
+    });
+  } catch (e) {
+    console.error("Audio error:", e);
+  }
+};
+
+export function Dashboard({ student }: DashboardProps) {
   const [stage, setStage] = useState<'locked' | 'counting' | 'revealed'>('locked');
-  const [count, setCount] = useState(3);
+  const [count, setCount] = useState(5); // Increased to 5 seconds
 
   useEffect(() => {
     if (stage === 'counting') {
       if (count > 0) {
+        // Play beep sound with rising pitch as count gets closer to 0
+        const beepFreq = 580 - count * 40; // 5 -> 380Hz, 4 -> 420Hz, 3 -> 460Hz, 2 -> 500Hz, 1 -> 540Hz
+        playBeep(beepFreq, 0.15);
+
         const timer = setTimeout(() => setCount(count - 1), 1000);
         return () => clearTimeout(timer);
       } else {
+        // Play final celebration sound when reveal happens
+        playCelebrationChime();
         const timer = setTimeout(() => setStage('revealed'), 800);
         return () => clearTimeout(timer);
       }
     }
   }, [stage, count]);
 
+  useEffect(() => {
+    if (stage === 'revealed') {
+      const duration = 3 * 1000;
+      const animationEnd = Date.now() + duration;
+      const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 100 };
+
+      const randomInRange = (min: number, max: number) => {
+        return Math.random() * (max - min) + min;
+      };
+
+      const interval = setInterval(() => {
+        const timeLeft = animationEnd - Date.now();
+
+        if (timeLeft <= 0) {
+          return clearInterval(interval);
+        }
+
+        const particleCount = 50 * (timeLeft / duration);
+        
+        confetti({
+          ...defaults,
+          particleCount,
+          origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 }
+        });
+        confetti({
+          ...defaults,
+          particleCount,
+          origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 }
+        });
+      }, 250);
+
+      return () => clearInterval(interval);
+    }
+  }, [stage]);
+
   const handleReveal = () => {
+    setCount(5);
     setStage('counting');
   };
 
@@ -50,7 +150,7 @@ export function Dashboard() {
       {/* Greeting */}
       <motion.div variants={item} className="mb-8 md:mb-10 lg:pl-2">
         <h1 className="font-heading font-extrabold text-3xl md:text-4xl text-primary mb-2 tracking-tight">
-          Assalamu'alaikum, Ahmad
+          Assalamu'alaikum, {student.name}
         </h1>
         <p className="text-gray-600 text-[16px] font-medium">
           Selamat datang di Portal Siswa MI Al Irsyad.
@@ -66,15 +166,18 @@ export function Dashboard() {
           }`}
         >
           <motion.div variants={item} className="lg:col-span-2 flex flex-col h-full">
-            <ExamResults />
+            <ExamResults scores={student.scores} />
           </motion.div>
           
           <div className="flex flex-col gap-6 md:gap-8">
             <motion.div variants={item}>
-              <Motivation />
+              <Achievements scores={student.scores} />
             </motion.div>
             <motion.div variants={item}>
-              <AverageScore score={65.00} />
+              <AverageScore score={student.scores.rataRata} />
+            </motion.div>
+            <motion.div variants={item}>
+              <Motivation />
             </motion.div>
           </div>
         </div>

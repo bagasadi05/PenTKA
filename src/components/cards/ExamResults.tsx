@@ -1,20 +1,41 @@
-import { Eye, BookOpen, Calculator } from "lucide-react";
+import { BookOpen, Calculator } from "lucide-react";
 
-export function ExamResults() {
+interface ExamResultsProps {
+  scores: {
+    matematika: number;
+    keteranganMatematika: string;
+    bahasaIndonesia: number;
+    keteranganBahasaIndonesia: string;
+    rataRata: number;
+  };
+}
+
+function getStatusColor(status: string) {
+  const s = status.toLowerCase();
+  if (s.includes("baik") || s.includes("istimewa")) {
+    return "text-emerald-700 bg-emerald-50/80 border border-emerald-100/50";
+  }
+  if (s.includes("memadai") || s.includes("cukup")) {
+    return "text-blue-700 bg-blue-50/80 border border-blue-100/50";
+  }
+  return "text-red-700 bg-red-50/80 border border-red-100/50";
+}
+
+export function ExamResults({ scores }: ExamResultsProps) {
   const results = [
     {
       subject: "Matematika",
-      score: 56.67,
-      status: "Perlu Peningkatan",
-      statusColor: "text-red-700 bg-red-100",
+      score: scores.matematika,
+      status: scores.keteranganMatematika,
+      statusColor: getStatusColor(scores.keteranganMatematika),
       icon: <Calculator className="w-5 h-5 text-yellow-600" />,
       iconBg: "bg-yellow-50 border border-yellow-100/50",
     },
     {
       subject: "Bahasa Indonesia",
-      score: 73.33,
-      status: "Memadai",
-      statusColor: "text-blue-700 bg-blue-100",
+      score: scores.bahasaIndonesia,
+      status: scores.keteranganBahasaIndonesia,
+      statusColor: getStatusColor(scores.keteranganBahasaIndonesia),
       icon: <BookOpen className="w-5 h-5 text-green-600" />,
       iconBg: "bg-green-50 border border-green-100/50",
     },
@@ -32,10 +53,6 @@ export function ExamResults() {
           </h2>
           <p className="text-gray-500 text-[15px] font-medium">Tahun Ajaran 2023/2024</p>
         </div>
-        <button className="bg-primary hover:bg-primary-container text-white px-5 py-3 rounded-xl flex items-center justify-center gap-2 text-[15px] font-bold transition-all shadow-sm hover:shadow-md active:scale-[0.98]">
-          <Eye className="w-4 h-4" />
-          <span>Lihat Rapor Penuh</span>
-        </button>
       </div>
 
       <div className="w-full mt-2">

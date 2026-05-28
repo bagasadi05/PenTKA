@@ -1,11 +1,18 @@
-import { Hexagon, Lock, LogIn, Star, User } from "lucide-react";
+import { useState } from "react";
+import { Hexagon, Lock, LogIn, Star, User, AlertCircle } from "lucide-react";
 import { motion } from "motion/react";
+import students from "../data/students.json";
+import { Student } from "../App";
+import logoUrl from "../logo-al-irsyad.png";
 
 interface LoginProps {
-  onLogin: () => void;
+  onLogin: (student: Student) => void;
 }
 
 export function Login({ onLogin }: LoginProps) {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
   const container = {
     hidden: { opacity: 0 },
     show: {
@@ -33,8 +40,8 @@ export function Login({ onLogin }: LoginProps) {
         className="w-full flex flex-col items-center z-10"
       >
         {/* Logo */}
-        <motion.div variants={item} className="w-24 h-24 bg-white rounded-3xl shadow-[0_4px_20px_rgba(0,69,50,0.08)] border border-gray-100 flex items-center justify-center mb-8 rotate-3 hover:rotate-0 transition-transform duration-300">
-          <Hexagon className="w-12 h-12 text-primary fill-primary/10" strokeWidth={1.5} />
+        <motion.div variants={item} className="w-24 h-24 bg-white rounded-3xl shadow-[0_4px_20px_rgba(0,69,50,0.08)] border border-gray-100 flex items-center justify-center mb-8 rotate-3 hover:rotate-0 transition-transform duration-300 p-4">
+          <img src={logoUrl} alt="MI Al Irsyad Logo" className="w-full h-full object-contain" />
         </motion.div>
 
         {/* Headings */}
@@ -76,7 +83,19 @@ export function Login({ onLogin }: LoginProps) {
             className="relative z-10 flex flex-col gap-5"
             onSubmit={(e) => {
               e.preventDefault();
-              onLogin();
+              setError(null);
+              const trimmedUsername = username.trim();
+              const trimmedPassword = password.trim();
+
+              const foundStudent = students.find(
+                (s) => s.username === trimmedUsername && s.password === trimmedPassword
+              );
+
+              if (foundStudent) {
+                onLogin(foundStudent as Student);
+              } else {
+                setError("Username atau Password salah. Silakan periksa kembali.");
+              }
             }}
           >
             <div className="flex flex-col gap-2">
@@ -89,6 +108,8 @@ export function Login({ onLogin }: LoginProps) {
                 </div>
                 <input
                   type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
                   placeholder="Masukkan Username"
                   className="w-full pl-[46px] pr-4 py-3.5 rounded-xl border border-gray-200 bg-gray-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm font-semibold text-gray-800 placeholder:text-gray-400 placeholder:font-medium"
                   required
@@ -106,6 +127,8 @@ export function Login({ onLogin }: LoginProps) {
                 </div>
                 <input
                   type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   className="w-full pl-[46px] pr-4 py-3.5 rounded-xl border border-gray-200 bg-gray-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm font-semibold text-gray-800 placeholder:text-gray-400 placeholder:tracking-widest"
                   required
@@ -113,9 +136,20 @@ export function Login({ onLogin }: LoginProps) {
               </div>
             </div>
 
+            {error && (
+              <motion.div 
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-red-50 border border-red-100 text-red-700 p-4 rounded-xl flex items-start gap-3 text-sm font-semibold shadow-sm"
+              >
+                <AlertCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </motion.div>
+            )}
+
             <button
               type="submit"
-              className="w-full mt-4 bg-primary hover:bg-primary-container active:scale-[0.98] text-white py-4 rounded-xl flex items-center justify-center gap-2 text-[15px] font-bold transition-all shadow-[0_4px_12px_rgba(0,69,50,0.15)] hover:shadow-[0_8px_20px_rgba(0,69,50,0.25)] hover:-translate-y-0.5 group"
+              className="w-full mt-2 bg-primary hover:bg-primary-container active:scale-[0.98] text-white py-4 rounded-xl flex items-center justify-center gap-2 text-[15px] font-bold transition-all shadow-[0_4px_12px_rgba(0,69,50,0.15)] hover:shadow-[0_8px_20px_rgba(0,69,50,0.25)] hover:-translate-y-0.5 group"
             >
               <LogIn className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
               <span>Login & Lihat Hasil</span>
